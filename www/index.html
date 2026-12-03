@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090c13">
+<title>Observatoire</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@500;600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Mise en page : poste d'observation nocturne, sombre par nature ; un mode « nuit rouge » pour le terrain. */
+:root {
+  color-scheme: dark;
+  --ciel: #090c13; --panneau: #111622; --panneau-2: #161c2b; --trait: #222a3c;
+  --texte: #e4e8f1; --doux: #8b94a8; --accent: #8ab8ff; --ok: #5fd39a; --alerte: #ffb454;
+  --f-titre: "Saira Semi Condensed", "Arial Narrow", system-ui, sans-serif;
+  --f-texte: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-data: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --Ha: #ff5d6c; --SII: #ffb454; --OIII: #34d6c8; --L: #d9dee8; --R: #ff7a7a; --G: #6ed88f; --B: #6f9bff; --autre: #a58cff;
+  --r: 14px;
+}
+* { box-sizing: border-box; }
+html, body { background: var(--ciel); color: var(--texte); }
+body { margin: 0; font: 15px/1.5 var(--f-texte); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 48px; }
+html.rouge { filter: grayscale(1) sepia(1) saturate(9) hue-rotate(-45deg) brightness(.62) contrast(1.1); }
+.page { max-width: 1240px; margin: 0 auto; }
+a { color: var(--accent); }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+header.tete { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; padding-block: 28px 18px; }
+h1 { font: 700 clamp(30px, 5vw, 44px)/1 var(--f-titre); letter-spacing: .02em; margin: 0; text-transform: uppercase; }
+h1 small { display: block; font: 400 14px/1.4 var(--f-texte); text-transform: none; letter-spacing: 0; color: var(--doux); margin-top: 8px; }
+.outils { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn { background: var(--panneau); border: 1px solid var(--trait); border-radius: 999px; padding: 7px 14px; cursor: pointer; display: inline-flex; gap: 8px; align-items: center; font-size: 14px; }
+.btn:hover { border-color: var(--accent); }
+.btn[aria-pressed="true"] { background: #2a1416; border-color: #ff5d6c; color: #ffb3b9; }
+
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 22px; }
+.kpi { background: var(--panneau); border: 1px solid var(--trait); border-radius: var(--r); padding: 14px 16px; min-width: 0; }
+.kpi b { display: block; font: 600 28px/1.1 var(--f-data); font-variant-numeric: tabular-nums; }
+.kpi span { color: var(--doux); font-size: 13px; text-transform: uppercase; letter-spacing: .06em; }
+.kpi em { display: block; font-style: normal; color: var(--doux); font-size: 13px; margin-top: 2px; }
+
+nav.onglets { display: flex; gap: 4px; border-bottom: 1px solid var(--trait); margin-bottom: 22px; overflow-x: auto; position: sticky; top: env(safe-area-inset-top, 0px); background: var(--ciel); z-index: 5; }
+nav.onglets a { padding: 10px 14px; color: var(--doux); text-decoration: none; font: 600 15px var(--f-titre); text-transform: uppercase; letter-spacing: .08em; border-bottom: 2px solid transparent; white-space: nowrap; }
+nav.onglets a[aria-current="page"] { color: var(--texte); border-bottom-color: var(--accent); }
+nav.onglets a span { font-family: var(--f-data); font-size: 12px; color: var(--doux); margin-left: 6px; }
+
+h2 { font: 600 20px/1.2 var(--f-titre); text-transform: uppercase; letter-spacing: .08em; margin: 30px 0 12px; display: flex; align-items: baseline; gap: 10px; text-wrap: balance; }
+h2 small { font: 400 13px var(--f-texte); text-transform: none; letter-spacing: 0; color: var(--doux); }
+
+.grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 12px; }
+.projet { background: var(--panneau); border: 1px solid var(--trait); border-radius: var(--r); overflow: hidden; cursor: pointer; display: flex; flex-direction: column; min-width: 0; text-align: left; padding: 0; }
+.projet:hover { border-color: #3a4766; }
+.projet .vis { aspect-ratio: 16/7; background: var(--panneau-2) center/cover no-repeat; position: relative; }
+.tag-brute { position: absolute; left: 10px; bottom: 8px; font: 11px var(--f-data); color: var(--texte); background: rgba(5,7,12,.7); border-radius: 6px; padding: 2px 7px; }
+.projet .vis.vide { display: grid; place-items: center; color: var(--doux); font: 600 40px var(--f-titre); letter-spacing: .05em; background: radial-gradient(circle at 30% 40%, #1b2440, var(--panneau-2) 70%); }
+.projet .corps { padding: 14px 16px 16px; display: grid; gap: 10px; }
+.projet h3 { margin: 0; font: 600 20px/1.15 var(--f-titre); letter-spacing: .02em; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.projet h3 b { font: 600 18px var(--f-data); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; color: var(--doux); font-size: 13px; }
+.puce { border: 1px solid var(--trait); border-radius: 999px; padding: 1px 9px; font-size: 12px; color: var(--texte); background: var(--panneau-2); }
+.statut { border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 600; letter-spacing: .03em; }
+.s-acquisition { background: #13283f; color: #9cc8ff; }
+.s-a_traiter { background: #3a2a10; color: #ffcf85; }
+.s-traitement { background: #2b1f40; color: #cdb4ff; }
+.s-termine { background: #12301f; color: #8ae6b0; }
+
+.barre { display: flex; height: 10px; border-radius: 6px; overflow: hidden; background: var(--panneau-2); }
+.barre i { display: block; height: 100%; }
+.legende { display: flex; flex-wrap: wrap; gap: 4px 12px; font: 12px var(--f-data); color: var(--doux); font-variant-numeric: tabular-nums; }
+.legende span::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 5px; background: var(--c); }
+.nuits { display: grid; grid-template-columns: repeat(45, 1fr); gap: 2px; }
+.nuits i { aspect-ratio: 1; border-radius: 2px; background: var(--panneau-2); }
+.nuits i.on { background: var(--accent); }
+.nuits-l { display: flex; justify-content: space-between; font-size: 11px; color: var(--doux); }
+
+.recherche { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.recherche input, .recherche select { background: var(--panneau); border: 1px solid var(--trait); color: var(--texte); border-radius: 10px; padding: 8px 12px; font: inherit; min-width: 0; }
+.recherche input { flex: 1 1 220px; }
+.tableau { overflow-x: auto; border: 1px solid var(--trait); border-radius: var(--r); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { padding: 9px 12px; text-align: left; border-bottom: 1px solid var(--trait); white-space: nowrap; }
+th { font: 600 12px var(--f-titre); text-transform: uppercase; letter-spacing: .08em; color: var(--doux); cursor: pointer; background: var(--panneau); position: sticky; top: 0; }
+td.n { font-family: var(--f-data); font-variant-numeric: tabular-nums; text-align: right; }
+th.n { text-align: right; }
+tbody tr { cursor: pointer; }
+tbody tr:hover { background: var(--panneau); }
+td .barre { width: 120px; height: 7px; }
+
+.filtres-g { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.filtres-g button { background: var(--panneau); border: 1px solid var(--trait); border-radius: 999px; padding: 5px 12px; cursor: pointer; font-size: 13px; }
+.filtres-g button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.galerie { columns: 4 260px; column-gap: 10px; }
+.galerie figure { break-inside: avoid; margin: 0 0 10px; border-radius: 10px; overflow: hidden; position: relative; cursor: zoom-in; background: var(--panneau); }
+.galerie img { display: block; width: 100%; height: auto; }
+.galerie figcaption { position: absolute; inset: auto 0 0; padding: 22px 10px 8px; font-size: 13px; background: linear-gradient(transparent, rgba(5,7,12,.85)); opacity: 0; transition: opacity .2s; }
+.galerie figure:hover figcaption, .galerie figure:focus-visible figcaption { opacity: 1; }
+
+dialog { border: 1px solid var(--trait); background: var(--panneau); color: var(--texte); border-radius: 18px; padding: 0; width: min(980px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); }
+dialog::backdrop { background: rgba(3,5,10,.75); backdrop-filter: blur(3px); }
+.fiche { padding: 20px; display: grid; gap: 18px; overflow: auto; }
+.fiche header { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.fiche h3 { margin: 0; font: 700 28px/1.1 var(--f-titre); text-transform: uppercase; letter-spacing: .02em; }
+.fermer { background: none; border: 1px solid var(--trait); border-radius: 50%; width: 36px; height: 36px; cursor: pointer; flex: none; font-size: 18px; }
+.chiffres { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+.chiffres div { background: var(--panneau-2); border-radius: 10px; padding: 10px 12px; }
+.chiffres b { display: block; font: 600 20px var(--f-data); font-variant-numeric: tabular-nums; }
+.chiffres span { color: var(--doux); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+.histo svg { width: 100%; height: 120px; display: block; }
+.histo text { fill: var(--doux); font: 10px var(--f-data); }
+.vignettes { display: flex; gap: 8px; overflow-x: auto; }
+.vignettes img { height: 120px; border-radius: 8px; cursor: zoom-in; }
+.chemin { font: 12px var(--f-data); color: var(--doux); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; word-break: break-all; }
+.lumiere { width: min(1600px, calc(100vw - 16px)); background: #000; }
+.lumiere img { display: block; max-width: 100%; max-height: calc(100dvh - 120px); margin: 0 auto; }
+.lumiere .bas { padding: 10px 14px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center; font-size: 14px; }
+.vide-etat { color: var(--doux); padding: 30px; border: 1px dashed var(--trait); border-radius: var(--r); text-align: center; }
+footer { color: var(--doux); font-size: 12px; margin-top: 40px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (max-width: 520px) { .kpi b { font-size: 22px; } .nuits { grid-template-columns: repeat(30, 1fr); } }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="tete">
+    <h1>Observatoire<small id="fraicheur">Chargement des données du NAS…</small></h1>
+    <div class="outils">
+      <button class="btn" id="nuit" aria-pressed="false" title="Filtre rouge pour garder l'œil adapté à l'obscurité">◐ Vision nocturne</button>
+    </div>
+  </header>
+  <section class="kpis" id="kpis" aria-label="Résumé"></section>
+  <nav class="onglets" aria-label="Sections">
+    <a href="#projets" data-vue="projets">Projets<span id="n-projets"></span></a>
+    <a href="#archive" data-vue="archive">Toutes les cibles<span id="n-archive"></span></a>
+    <a href="#galerie" data-vue="galerie">Galerie<span id="n-galerie"></span></a>
+  </nav>
+  <main>
+    <section id="v-projets"></section>
+    <section id="v-archive" hidden>
+      <div class="recherche">
+        <input id="q" type="search" placeholder="Chercher une cible (M 31, Wizard, Ha…)" aria-label="Chercher une cible">
+        <select id="f-statut" aria-label="Statut">
+          <option value="">Tous les statuts</option>
+          <option value="acquisition">En acquisition</option>
+          <option value="a_traiter">À traiter</option>
+          <option value="traitement">En traitement</option>
+          <option value="termine">Terminée</option>
+        </select>
+        <select id="f-tube" aria-label="Instrument"><option value="">Tous les instruments</option></select>
+      </div>
+      <div class="tableau"><table>
+        <thead><tr>
+          <th data-tri="nom">Cible</th><th data-tri="statut">Statut</th><th data-tri="heures" class="n">Intégration</th>
+          <th>Filtres</th><th data-tri="nb_nuits" class="n">Nuits</th><th data-tri="derniere_nuit">Dernière nuit</th><th data-tri="go" class="n">Volume</th>
+        </tr></thead>
+        <tbody id="lignes"></tbody>
+      </table></div>
+    </section>
+    <section id="v-galerie" hidden>
+      <div class="filtres-g" id="groupes"></div>
+      <div class="galerie" id="mur"></div>
+    </section>
+  </main>
+  <footer id="pied"></footer>
+</div>
+
+<dialog id="d-cible"><div class="fiche" id="fiche"></div></dialog>
+<dialog id="d-image" class="lumiere"><img id="grande" alt=""><div class="bas"><span id="legende-img"></span><button class="btn" id="fermer-img">Fermer</button></div></dialog>
+
+<script>
+// Chemin réseau affiché dans la fiche d'une cible (dossier ASTRO_DATA vu depuis le PC) : à adapter.
+const PARTAGE = "\\\\NAS\\partage\\";
+
+const STATUTS = { acquisition: "En acquisition", a_traiter: "À traiter", traitement: "En traitement", termine: "Terminée" };
+const ORDRE_F = ["L", "R", "G", "B", "Ha", "OIII", "SII"];
+const couleurFiltre = f => `var(--${["Ha","SII","OIII","L","R","G","B"].includes(f) ? f : "autre"})`;
+const el = (h) => { const t = document.createElement("template"); t.innerHTML = h.trim(); return t.content.firstElementChild; };
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const h = v => v >= 10 ? Math.round(v) + " h" : (v >= 1 ? v.toFixed(1).replace(".", ",") + " h" : Math.round(v * 60) + " min");
+const dateFr = d => d ? new Date(d + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" }) : "—";
+const ilya = d => { if (!d) return ""; const j = Math.round((Date.now() - new Date(d + "T12:00:00")) / 864e5); return j <= 0 ? "cette nuit" : j === 1 ? "hier" : `il y a ${j} j`; };
+let D = null, tri = { cle: "derniere_nuit", sens: -1 }, groupe = "";
+
+function filtresTries(c) {
+  return Object.entries(c.filtres).map(([f, v]) => ({ f, h: v.archive + v.acquisition, acq: v.acquisition, poses: v.poses }))
+    .filter(x => x.h > 0).sort((a, b) => (ORDRE_F.indexOf(a.f) + 99 * (ORDRE_F.indexOf(a.f) < 0)) - (ORDRE_F.indexOf(b.f) + 99 * (ORDRE_F.indexOf(b.f) < 0)));
+}
+function barre(c) {
+  const fs = filtresTries(c), tot = fs.reduce((s, x) => s + x.h, 0) || 1;
+  return `<div class="barre" role="img" aria-label="${esc(fs.map(x => x.f + " " + h(x.h)).join(", "))}">${fs.map(x => `<i style="width:${(x.h / tot * 100).toFixed(2)}%;background:${couleurFiltre(x.f)}" title="${esc(x.f)} · ${h(x.h)}"></i>`).join("")}</div>`;
+}
+function legende(c) { return `<div class="legende">${filtresTries(c).map(x => `<span style="--c:${couleurFiltre(x.f)}">${esc(x.f)} ${h(x.h)}</span>`).join("")}</div>`; }
+function bandeNuits(c, n = 45) {
+  const fin = new Date(); fin.setHours(12, 0, 0, 0);
+  let cases = "";
+  for (let i = n - 1; i >= 0; i--) {
+    const d = new Date(fin - i * 864e5), k = d.toISOString().slice(0, 10), v = c.nuits[k];
+    cases += `<i class="${v ? "on" : ""}" title="${dateFr(k)}${v ? " · " + h(v) : ""}"></i>`;
+  }
+  return `<div class="nuits" style="grid-template-columns:repeat(${n},1fr)">${cases}</div><div class="nuits-l"><span>il y a ${n} nuits</span><span>cette nuit</span></div>`;
+}
+const imgCible = c => c.images && c.images.length ? `thumbs/${c.images[0]}.jpg` : (c.apercu || null);
+
+function carte(c) {
+  const im = imgCible(c);
+  const b = el(`<button class="projet" type="button">
+    <div class="vis${im ? "" : " vide"}" ${im ? `style="background-image:url('${im}')"` : ""}>${im ? (c.images && c.images.length ? "" : `<span class="tag-brute">dernière brute · ${dateFr(c.derniere_nuit)}</span>`) : esc(c.nom.split(" - ")[0])}</div>
+    <div class="corps">
+      <h3><span>${esc(c.nom)}</span><b>${h(c.heures)}</b></h3>
+      <div class="meta"><span class="statut s-${c.statut}">${STATUTS[c.statut]}</span>${c.tubes.map(t => `<span class="puce">${esc(t)}</span>`).join("")}<span>${c.derniere_nuit ? "dernière nuit " + ilya(c.derniere_nuit) : ""}</span></div>
+      ${barre(c)}${legende(c)}
+      ${c.statut === "acquisition" ? bandeNuits(c, 45) : `<div class="meta">${Object.keys(c.nuits).length} nuits · ${c.poses} poses · ${c.go} Go${c.stacks.length ? " · " + c.stacks.length + " traitement(s)" : ""}</div>`}
+    </div></button>`);
+  b.addEventListener("click", () => ouvrirCible(c.id));
+  return b;
+}
+
+function rendreKpis() {
+  const cs = D.cibles, tot = cs.reduce((s, c) => s + c.heures, 0);
+  const acq = cs.filter(c => c.statut === "acquisition"), acqH = acq.reduce((s, c) => s + c.heures_acquisition, 0);
+  const nuitsTout = {}; cs.forEach(c => Object.entries(c.nuits).forEach(([n, v]) => nuitsTout[n] = (nuitsTout[n] || 0) + v));
+  const der = Object.keys(nuitsTout).sort().pop();
+  const an = new Date().getFullYear() + "";
+  const nuitsAn = Object.keys(nuitsTout).filter(n => n.startsWith(an)).length;
+  const k = [
+    ["Intégration totale", h(tot), `${cs.reduce((s, c) => s + c.poses, 0).toLocaleString("fr-FR")} poses`],
+    ["En acquisition", acq.length, `${h(acqH)} dans robocopy`],
+    ["À traiter", cs.filter(c => c.statut === "a_traiter").length, "brutes sans traitement"],
+    ["Terminées", cs.filter(c => c.statut === "termine").length, `${D.galerie.length} images finales`],
+    ["Dernière nuit", der ? dateFr(der) : "—", der ? `${h(nuitsTout[der])} · ${nuitsAn} nuits en ${an}` : ""],
+  ];
+  document.getElementById("kpis").replaceChildren(...k.map(([l, v, s]) => el(`<div class="kpi"><span>${l}</span><b>${v}</b><em>${s}</em></div>`)));
+}
+
+function rendreProjets() {
+  const v = document.getElementById("v-projets"); v.replaceChildren();
+  const groupes = [
+    ["acquisition", "En acquisition", "brutes dans robocopy plus récentes que le dernier traitement"],
+    ["a_traiter", "À traiter", "des brutes, pas encore de traitement"],
+    ["traitement", "En traitement", "traitement commencé, pas encore d'image finale"],
+  ];
+  for (const [s, titre, aide] of groupes) {
+    const cs = D.cibles.filter(c => c.statut === s);
+    if (!cs.length) continue;
+    v.append(el(`<h2>${titre}<small>${cs.length} cible${cs.length > 1 ? "s" : ""} · ${aide}</small></h2>`));
+    const g = el(`<div class="grille"></div>`); cs.forEach(c => g.append(carte(c))); v.append(g);
+  }
+  if (!v.children.length) v.append(el(`<div class="vide-etat">Aucun projet en cours.</div>`));
+}
+
+function rendreArchive() {
+  const q = document.getElementById("q").value.trim().toLowerCase(), st = document.getElementById("f-statut").value, tb = document.getElementById("f-tube").value;
+  const lignes = D.cibles.map(c => ({ ...c, nb_nuits: Object.keys(c.nuits).length }))
+    .filter(c => (!q || (c.nom + " " + Object.keys(c.filtres).join(" ")).toLowerCase().includes(q)) && (!st || c.statut === st) && (!tb || c.tubes.includes(tb)))
+    .sort((a, b) => { const x = a[tri.cle] ?? "", y = b[tri.cle] ?? ""; return (x > y ? 1 : x < y ? -1 : 0) * tri.sens; });
+  const tb2 = document.getElementById("lignes"); tb2.replaceChildren();
+  for (const c of lignes) {
+    const tr = el(`<tr><td><b>${esc(c.nom)}</b></td><td><span class="statut s-${c.statut}">${STATUTS[c.statut]}</span></td><td class="n">${h(c.heures)}</td><td>${barre(c)}</td><td class="n">${c.nb_nuits}</td><td>${dateFr(c.derniere_nuit)}</td><td class="n">${c.go} Go</td></tr>`);
+    tr.addEventListener("click", () => ouvrirCible(c.id)); tb2.append(tr);
+  }
+  if (!lignes.length) tb2.append(el(`<tr><td colspan="7" style="text-align:center;color:var(--doux)">Aucune cible ne correspond.</td></tr>`));
+}
+
+function rendreGalerie() {
+  const gs = [...new Set(D.galerie.map(g => g.groupe.split(" / ")[0]))].sort((a, b) => a.localeCompare(b, "fr"));
+  const zone = document.getElementById("groupes"); zone.replaceChildren();
+  ["", ...gs].forEach(g => { const b = el(`<button type="button" aria-pressed="${g === groupe}">${g ? esc(g) : "Toutes"}</button>`); b.onclick = () => { groupe = g; rendreGalerie(); }; zone.append(b); });
+  const mur = document.getElementById("mur"); mur.replaceChildren();
+  const liste = D.galerie.filter(g => !groupe || g.groupe.split(" / ")[0] === groupe);
+  for (const g of liste) {
+    const f = el(`<figure tabindex="0"><img loading="lazy" src="thumbs/${g.id}.jpg" alt="${esc(g.titre)}"><figcaption>${esc(g.groupe)} · ${esc(g.titre)}<br><small>${dateFr(g.date)}</small></figcaption></figure>`);
+    f.onclick = () => ouvrirImage(g); f.onkeydown = e => { if (e.key === "Enter") ouvrirImage(g); };
+    mur.append(f);
+  }
+  if (!liste.length) mur.append(el(`<div class="vide-etat">Dépose tes images finales dans <code>astrophoto/Photos traitées</code> : elles apparaîtront ici à la prochaine mise à jour.</div>`));
+}
+
+function ouvrirImage(g) {
+  document.getElementById("grande").src = `full/${g.id}.jpg`;
+  document.getElementById("grande").alt = g.titre;
+  document.getElementById("legende-img").textContent = `${g.groupe} · ${g.titre} · ${dateFr(g.date)} — ${g.fichier}`;
+  document.getElementById("d-image").showModal();
+}
+
+function histo(c) {
+  const ns = Object.entries(c.nuits); if (!ns.length) return "";
+  const W = 900, H = 110, pad = 18, max = Math.max(...ns.map(x => x[1]));
+  const d0 = new Date(ns[0][0]), d1 = new Date(ns[ns.length - 1][0]); const span = Math.max(1, (d1 - d0) / 864e5);
+  const x = d => pad + ((new Date(d) - d0) / 864e5) / span * (W - 2 * pad);
+  const bw = Math.max(2, Math.min(10, (W - 2 * pad) / Math.max(30, span)));
+  const barres = ns.map(([d, v]) => `<rect x="${(x(d) - bw / 2).toFixed(1)}" y="${(H - 16 - v / max * (H - 30)).toFixed(1)}" width="${bw}" height="${(v / max * (H - 30)).toFixed(1)}" rx="1.5" fill="var(--accent)"><title>${dateFr(d)} · ${h(v)}</title></rect>`).join("");
+  return `<div class="histo"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Heures par nuit">${barres}<text x="${pad}" y="${H - 2}">${dateFr(ns[0][0])}</text><text x="${W - pad}" y="${H - 2}" text-anchor="end">${dateFr(ns[ns.length - 1][0])}</text><text x="${pad}" y="10">max ${h(max)}/nuit</text></svg></div>`;
+}
+
+function ouvrirCible(id) {
+  const c = D.cibles.find(x => x.id === id); if (!c) return;
+  const fs = filtresTries(c);
+  const imgs = D.galerie.filter(g => c.images.includes(g.id));
+  const f = document.getElementById("fiche");
+  f.innerHTML = `<header><div><h3>${esc(c.nom)}</h3><div class="meta" style="margin-top:6px"><span class="statut s-${c.statut}">${STATUTS[c.statut]}</span>${c.tubes.map(t => `<span class="puce">${esc(t)}</span>`).join("")}</div></div><button class="fermer" aria-label="Fermer">✕</button></header>
+    <div class="chiffres">
+      <div><span>Intégration</span><b>${h(c.heures)}</b></div>
+      <div><span>Dans robocopy</span><b>${h(c.heures_acquisition)}</b></div>
+      <div><span>Archivées</span><b>${h(c.heures_archive)}</b></div>
+      <div><span>Poses</span><b>${c.poses.toLocaleString("fr-FR")}</b></div>
+      <div><span>Nuits</span><b>${Object.keys(c.nuits).length}</b></div>
+      <div><span>Volume</span><b>${c.go} Go</b></div>
+    </div>
+    ${barre(c)}
+    <div class="tableau"><table><thead><tr><th>Filtre</th><th class="n">Total</th><th class="n">Robocopy</th><th class="n">Archive</th><th class="n">Poses</th></tr></thead><tbody>
+      ${fs.map(x => `<tr><td><span class="legende"><span style="--c:${couleurFiltre(x.f)}">${esc(x.f)}</span></span></td><td class="n">${h(x.h)}</td><td class="n">${x.acq ? h(x.acq) : "—"}</td><td class="n">${x.h - x.acq > 0 ? h(x.h - x.acq) : "—"}</td><td class="n">${x.poses}</td></tr>`).join("")}
+    </tbody></table></div>
+    <div><h2 style="margin-top:0">Nuits d'acquisition<small>${dateFr(c.premiere_nuit)} → ${dateFr(c.derniere_nuit)}</small></h2>${histo(c)}</div>
+    ${c.stacks.length ? `<div><h2 style="margin-top:0">Traitements<small>astrophoto/Cibles/…/Stacks</small></h2><div class="meta">${c.stacks.map(s => `<span class="puce">${esc(s.nom)} · ${s.masters} master${s.masters > 1 ? "s" : ""} · ${dateFr(s.date)}</span>`).join("")}</div></div>` : ""}
+    ${c.apercu ? `<div><h2 style="margin-top:0">Dernière brute<small>${esc(c.derniere_brute || "")} · étirement automatique</small></h2><img src="${c.apercu}" alt="Dernière brute de ${esc(c.nom)}" style="border-radius:10px;max-height:340px"></div>` : ""}
+    ${imgs.length ? `<div><h2 style="margin-top:0">Images finales</h2><div class="vignettes">${imgs.map(g => `<img src="thumbs/${g.id}.jpg" alt="${esc(g.titre)}" data-id="${g.id}">`).join("")}</div></div>` : ""}
+    ${c.dossier ? `<div class="chemin">${PARTAGE}${esc(c.dossier.replaceAll("/", "\\"))}<button class="btn" id="copier">Copier le chemin</button></div>` : ""}`;
+  f.querySelector(".fermer").onclick = () => document.getElementById("d-cible").close();
+  f.querySelectorAll(".vignettes img").forEach(i => i.onclick = () => ouvrirImage(D.galerie.find(g => g.id === i.dataset.id)));
+  const cp = f.querySelector("#copier");
+  if (cp) cp.onclick = async () => { const t = cp.previousSibling.textContent.trim(); try { await navigator.clipboard.writeText(t); cp.textContent = "Copié"; } catch { const r = document.createRange(); r.selectNodeContents(cp.previousSibling); getSelection().removeAllRanges(); getSelection().addRange(r); } };
+  document.getElementById("d-cible").showModal();
+}
+
+function vue() {
+  const v = (location.hash || "#projets").slice(1);
+  const nom = ["projets", "archive", "galerie"].includes(v) ? v : "projets";
+  for (const n of ["projets", "archive", "galerie"]) document.getElementById("v-" + n).hidden = n !== nom;
+  document.querySelectorAll("nav.onglets a").forEach(a => a.dataset.vue === nom ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+}
+
+async function charger() {
+  try {
+    const r = await fetch("data.json?t=" + Date.now(), { cache: "no-store" });
+    if (!r.ok) throw new Error(r.status);
+    D = await r.json();
+  } catch (e) {
+    document.getElementById("fraicheur").textContent = "Les données ne sont pas encore prêtes : la première analyse du NAS est en cours. Recharge dans quelques minutes.";
+    return;
+  }
+  const g = new Date(D.genere), min = Math.round((Date.now() - g) / 6e4);
+  document.getElementById("fraicheur").textContent = `${D.cibles.length} cibles · mis à jour ${min < 1 ? "à l'instant" : min < 60 ? "il y a " + min + " min" : "le " + g.toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })} · analyse toutes les heures`;
+  document.getElementById("n-projets").textContent = D.cibles.filter(c => c.statut !== "termine").length;
+  document.getElementById("n-archive").textContent = D.cibles.length;
+  document.getElementById("n-galerie").textContent = D.galerie.length;
+  const tubes = [...new Set(D.cibles.flatMap(c => c.tubes))].sort();
+  const sel = document.getElementById("f-tube"); sel.length = 1; tubes.forEach(t => sel.append(new Option(t, t)));
+  document.getElementById("pied").textContent = `Sources : robocopy (acquisition en cours), astrophoto/Cibles (brutes et Stacks), astrophoto/Photos traitées (galerie). ${D.copies ? D.copies + " image(s) rangée(s) lors de la dernière analyse. " : ""}Analyse en ${D.duree_s} s.`;
+  rendreKpis(); rendreProjets(); rendreArchive(); rendreGalerie(); vue();
+}
+
+document.getElementById("q").oninput = rendreArchive;
+document.getElementById("f-statut").onchange = rendreArchive;
+document.getElementById("f-tube").onchange = rendreArchive;
+document.querySelectorAll("th[data-tri]").forEach(th => th.onclick = () => { const k = th.dataset.tri; tri = { cle: k, sens: tri.cle === k ? -tri.sens : (k === "nom" ? 1 : -1) }; rendreArchive(); });
+document.getElementById("fermer-img").onclick = () => document.getElementById("d-image").close();
+document.getElementById("d-image").onclick = e => { if (e.target.id === "d-image" || e.target.id === "grande") e.currentTarget.close(); };
+document.getElementById("d-cible").onclick = e => { if (e.target.id === "d-cible") e.currentTarget.close(); };
+const bn = document.getElementById("nuit");
+const appliquerNuit = on => { document.documentElement.classList.toggle("rouge", on); bn.setAttribute("aria-pressed", on); };
+try { appliquerNuit(localStorage.getItem("obs-nuit") === "1"); } catch {}
+bn.onclick = () => { const on = bn.getAttribute("aria-pressed") !== "true"; appliquerNuit(on); try { localStorage.setItem("obs-nuit", on ? "1" : "0"); } catch {} };
+addEventListener("hashchange", vue);
+charger();
+setInterval(charger, 15 * 60e3);
+</script>
+</body>
+</html>

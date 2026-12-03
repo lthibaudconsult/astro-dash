@@ -1,0 +1,8 @@
+cache.json
+rangement.log
+www/data.json
+www/thumbs/
+www/full/
+www/apercus/
+.env
+__pycache__/
